@@ -55,6 +55,12 @@ export { useDocument };
 /*  Rendering                                   */
 /* -------------------------------------------- */
 
+/** A tab image's full address: the stylesheet that draws it would look for a relative path in its own folder. */
+function tabImage(img) {
+  if ( !img || /^([a-z]+:|\/)/i.test(img) ) return img;
+  return foundry.utils.getRoute(img);
+}
+
 /** Context for the grid, tabs and highlight buttons. */
 export function prepareSlots(bar) {
   const { actor, tab, rows: rowCount, slots } = readBar(bar);
@@ -72,7 +78,7 @@ export function prepareSlots(bar) {
   }
 
   return {
-    tabs: Object.entries(getTabs()).map(([id, t]) => ({ id, ...t, active: id === tab })),
+    tabs: Object.entries(getTabs(actor)).map(([id, t]) => ({ id, ...t, img: tabImage(t.img), active: id === tab })),
     highlights: Object.entries(getActivations()).map(([id, a]) => ({ id, ...a, active: bar.highlight.has(id) })),
     filtering,
     rows,

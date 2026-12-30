@@ -24,7 +24,7 @@ import { MODULE } from "./constants.mjs";
 /**
  * @typedef {object} SystemConfig
  * @property {string} id
- * @property {Record<string, TabConfig>} [tabs]
+ * @property {Record<string, TabConfig>|((actor: Actor|null) => Record<string, TabConfig>)} [tabs]
  * @property {{types: Record<string, {label: string, icon: string, color?: string}>,
  *             of: (item: Item) => Iterable<string>}} [activations]
  * @property {(actor: Actor, tab: string) => Item[]} [autoFill]
@@ -35,6 +35,8 @@ import { MODULE } from "./constants.mjs";
  * @property {object} [loadout]
  * @property {object} [portrait]
  * @property {object} [stats]
+ * @property {{include?: (effect: ActiveEffect) => boolean,
+ *             remove?: (actor: Actor, effect: ActiveEffect) => any}} [effects]
  * @property {{id: string, label: string, icon: string, run: (actor: Actor) => any}[]} [rests]
  * @property {(actor: Actor, combatant: Combatant, event?: Event) => any} [rollInitiative]
  */
@@ -56,15 +58,19 @@ export function activeSystem() {
   return systems.get(game.system?.id) ?? null;
 }
 
-/** The actor tabs, in display order. */
-export function getTabs() {
-  const tabs = activeSystem()?.tabs;
+/**
+ * The actor tabs, in display order. A system can supply different tabs per actor (e.g. for monsters).
+ * @param {Actor|null} [actor]   Default: the actor the bar is showing. Null: the system's usual tabs.
+ */
+export function getTabs(actor=ui.hotbar?.actor ?? null) {
+  let tabs = activeSystem()?.tabs;
+  if ( typeof tabs === "function" ) tabs = tabs(actor);
   return (tabs && Object.keys(tabs).length) ? tabs : GENERIC_TABS;
 }
 
 /** The tab a bar opens on before one has been picked. */
-export function defaultTab() {
-  const tabs = getTabs();
+export function defaultTab(actor) {
+  const tabs = getTabs(actor);
   return Object.keys(tabs).find(id => tabs[id].default) ?? Object.keys(tabs)[0];
 }
 
@@ -143,7 +149,7 @@ export function availableSections() {
 /** Options for which tab a bar opens on. */
 export function startTabs() {
   const choices = { last: "Remember last tab" };
-  for ( const [id, tab] of Object.entries(getTabs()) ) choices[id] = `Always ${tab.label}`;
+  for ( const [id, tab] of Object.entries(getTabs(null)) ) choices[id] = `Always ${tab.label}`;
   return choices;
 }
 

@@ -44,10 +44,16 @@ export function applyTurnFlash(bar) {
   bar._flashTimer = setTimeout(() => bar.element?.classList.remove("nex-your-turn"), remaining);
 }
 
-/** The actor's combatant in the current combat, if any. */
+/**
+ * The actor's combatant in the current combat, if any. An actor can have several (a monster with
+ * more than one turn per round): the one whose turn it is, else one still to roll, else the first.
+ */
 export function getCombatant(actor) {
-  if ( !actor ) return null;
-  return game.combat?.combatants.find(c => c.actor?.uuid === actor.uuid) ?? null;
+  const combat = game.combat;
+  if ( !actor || !combat ) return null;
+  const own = combat.combatants.filter(c => c.actor?.uuid === actor.uuid);
+  return own.find(c => combat.started && (c.id === combat.combatant?.id))
+    ?? own.find(c => c.initiative === null) ?? own[0] ?? null;
 }
 
 /**

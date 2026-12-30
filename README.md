@@ -7,6 +7,7 @@ This is the hub. It works with any game system, but the parts that need to know 
 | System | Module |
 | --- | --- |
 | D&D 5e | Nexus Hotbar for D&D 5e (`nexus-hotbar-dnd5e`) |
+| Twilight Sword | Nexus Hotbar for Twilight Sword (`nexus-hotbar-twilight-sword`) |
 
 Without a system module the bar still works, with one **Items** tab of the character's items, the macro bar, active effects, combat controls and the portrait image.
 
@@ -73,6 +74,7 @@ Hooks.once("nexusHotbar.ready", api => {
     // Actor tabs, in display order. Each slot layout is saved per tab id.
     // Icon: `icon` (Font Awesome classes), `img` (drawn as a mask in the text colour) or `html`.
     // `default` is the tab a bar opens on before one is picked (else the first).
+    // Can also be a function: actor => ({ ... }). The actor is null when the settings ask for the usual tabs.
     // Default: one "Items" tab.
     tabs: {
       actions: { label: "Actions", icon: "fa-solid fa-hand-fist", default: true },
@@ -121,6 +123,8 @@ Hooks.once("nexusHotbar.ready", api => {
     // Health bar and death saves on the portrait, and a right-click action.
     portrait: {
       // hp:    { value, max, temp, tempmax ("+5" or ""), tempmaxClass, pct }
+      //        Optional: label, tempLabel, tempPlaceholder (names for the two boxes), tempZero (show a
+      //        temp of 0). A null temp hides the second box.
       // death: { success: [bool x3], failure: [bool x3], stable, dead }
       prepare: actor => ({ hp: { value: 10, max: 20, temp: 0, tempmax: "", tempmaxClass: "", pct: 50 } }),
       setHp: (actor, field, text) => {},                 // field "hp" or "temp"; return false if invalid
@@ -133,10 +137,16 @@ Hooks.once("nexusHotbar.ready", api => {
     // Stat boxes left of the portrait. The player picks a key per box.
     stats: {
       count: 3,
-      defaults: ["ac", "perception"],
+      defaults: ["ac", "perception"],                    // or actor => [...]
       options: actor => [{ key: "ac", label: "Armor Class", group: "Defense" }],
       read: (actor, key) => ({ label: "Armor Class", short: "AC", icon: "fa-solid fa-shield",
         value: "18", tooltip: "Armor Class", roll: event => {} })   // roll is optional
+    },
+
+    // Conditions and timed effects always show. `include` adds others; `remove` replaces deleting one.
+    effects: {
+      include: effect => false,
+      remove: (actor, effect) => effect.delete()
     },
 
     // Buttons shown above the row controls when out of combat.

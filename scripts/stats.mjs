@@ -26,7 +26,9 @@ export function statCount() {
 
 export function readStats(actor) {
   const saved = actor?.getFlag(MODULE, "bar")?.stats;
-  const keys = Array.isArray(saved) ? saved : (source()?.defaults ?? []);
+  let defaults = source()?.defaults ?? [];
+  if ( typeof defaults === "function" ) defaults = defaults(actor) ?? [];
+  const keys = Array.isArray(saved) ? saved : defaults;
   return Array.from({ length: statCount() }, (_, i) => keys[i] ?? null);
 }
 

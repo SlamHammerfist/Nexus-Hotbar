@@ -122,7 +122,7 @@ class NexusHotbar extends foundry.applications.ui.Hotbar {
     const tab = start === "last"
       ? game.user.getFlag(MODULE, "tabs")?.[key]
       : (this.sessionTabs.get(key) ?? start);
-    return tab in getTabs() ? tab : defaultTab();
+    return tab in getTabs(actor) ? tab : defaultTab(actor);
   }
 
   /** Slots per row, saved on the actor (or user). */

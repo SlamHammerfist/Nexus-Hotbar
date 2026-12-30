@@ -10,7 +10,10 @@
  *     roll(bar, event)                 right-click the portrait
  *     rollHint                         tooltip text for the right-click, e.g. "roll checks, saves, skills"
  *   }
- *   hp:    { value, max, temp, tempmax ("+5" or ""), tempmaxClass, pct }
+ *   hp:    { value, max, temp, tempmax ("+5" or ""), tempmaxClass, pct,
+ *            label, tempLabel, tempPlaceholder, tempZero }
+ *          The last four are optional: names for the two boxes (default Hit Points, Temporary Hit
+ *          Points, TMP), and whether a temp of 0 is shown as a number. A null temp hides that box.
  *   death: { success: [bool x3], failure: [bool x3], stable, dead }
  */
 
@@ -36,7 +39,13 @@ export function preparePortrait(actor) {
   const { prepare, roll, rollHint } = hooks();
   const portrait = { name: actor.name, img: portraitImage(actor) };
   if ( roll ) portrait.rollHint = rollHint || "more options";
-  return Object.assign(portrait, prepare?.(actor) ?? {});
+  Object.assign(portrait, prepare?.(actor) ?? {});
+  if ( portrait.hp ) {
+    const hp = portrait.hp = { label: "Hit Points", tempLabel: "Temporary Hit Points", tempPlaceholder: "TMP", ...portrait.hp };
+    hp.showTemp = hp.temp !== null;
+    hp.tempText = (hp.temp || (hp.tempZero && (hp.temp === 0))) ? String(hp.temp) : "";
+  }
+  return portrait;
 }
 
 /** Wire up the portrait's right-click and the editable HP / temp HP boxes. Called each render. */

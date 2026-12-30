@@ -55,9 +55,9 @@
         {{#if portrait.hp}}
         <div class="nex-hp">
             <div class="nex-hp-bar {{portrait.hp.tempmaxClass}}" style="--bar-percentage: {{portrait.hp.pct}}%;"
-                 data-tooltip-text="Hit Points: click to edit (+5 or -5 to adjust)">
+                 data-tooltip-text="{{portrait.hp.label}}: click to edit (+5 or -5 to adjust)">
                 <input type="text" class="nex-hp-input" name="hp" value="{{portrait.hp.value}}"
-                       aria-label="Hit Points" autocomplete="off" hidden>
+                       aria-label="{{portrait.hp.label}}" autocomplete="off" hidden>
                 <span class="nex-hp-label">
                     <span class="value">{{portrait.hp.value}}</span>
                     <span class="separator">&sol;</span>
@@ -65,10 +65,12 @@
                     {{#if portrait.hp.tempmax}}<span class="bonus">{{portrait.hp.tempmax}}</span>{{/if}}
                 </span>
             </div>
-            <div class="nex-hp-tmp" data-tooltip-text="Temporary Hit Points">
-                <input type="text" class="nex-hp-input" name="temp" placeholder="TMP" autocomplete="off"
-                       value="{{#if portrait.hp.temp}}{{portrait.hp.temp}}{{/if}}" aria-label="Temporary Hit Points">
+            {{#if portrait.hp.showTemp}}
+            <div class="nex-hp-tmp" data-tooltip-text="{{portrait.hp.tempLabel}}">
+                <input type="text" class="nex-hp-input" name="temp" placeholder="{{portrait.hp.tempPlaceholder}}" autocomplete="off"
+                       value="{{portrait.hp.tempText}}" aria-label="{{portrait.hp.tempLabel}}">
             </div>
+            {{/if}}
         </div>
         {{/if}}
     </div>

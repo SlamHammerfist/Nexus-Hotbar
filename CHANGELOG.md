@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.0
+
+More room for systems that don't work like D&D 5e, made for the new **Nexus Hotbar for Twilight Sword** module (`nexus-hotbar-twilight-sword`). Existing system modules keep working unchanged.
+
+### Added
+- `tabs` and `stats.defaults` can be functions of the actor, so different kinds of actor can have different ones.
+- The portrait's `hp` takes `label`, `tempLabel`, `tempPlaceholder` and `tempZero` to rename its two boxes, and a `temp` of `null` hides the second one.
+- `effects.include` shows effects that have no duration, and `effects.remove` replaces what right-clicking an effect does.
+
+### Fixed
+- Tab images given as a relative path now show.
+- With more than one turn per round, the combat button follows the combatant whose turn it is, or the next one still to roll.
+
 ## 3.0.0
 
 **Breaking:** Nexus Hotbar is now a system-agnostic hub. Everything specific to D&D 5e has moved to the new **Nexus Hotbar for D&D 5e** module (`nexus-hotbar-dnd5e`). D&D 5e users need to install and enable it alongside this module. Saved layouts, tabs and settings carry over unchanged.
