@@ -131,7 +131,8 @@ Hooks.once("nexusHotbar.ready", api => {
       deathSave: (actor, event) => {},
       setDeathSave: (actor, kind, index) => {},          // kind "success" or "failure"
       roll: (bar, event) => {},                          // right-click the portrait
-      rollHint: "roll a check"                           // shown in the portrait tooltip
+      rollHint: "roll a check"                           // shown in the portrait tooltip; prepare can also
+                                                         // return one per actor, or null for none
     },
 
     // Stat boxes left of the portrait. The player picks a key per box.

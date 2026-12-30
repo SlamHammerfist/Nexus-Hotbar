@@ -14,6 +14,7 @@
  *   stats.mjs      stat column left of the portrait (system-supplied stats)
  *   effects.mjs    active conditions / timed effects
  *   combat.mjs     initiative / turn controls and rests
+ *   fit.mjs        placing and scaling the bar to fit the window
  *   settings.mjs   settings and the settings dialog
  */
 
@@ -22,6 +23,7 @@ import {
   alertTurn, applyTurnFlash, onEndTurn, onInitiative, onRest, prepareCombat, prepareRests
 } from "./combat.mjs";
 import { activateEffects, prepareEffects } from "./effects.mjs";
+import { fitBar } from "./fit.mjs";
 import { loadoutMenuOptions, onDropLoadout, onLoadoutUse, prepareLoadout } from "./loadout.mjs";
 import {
   choosePassives, clearPassives, onChoosePassives, onDropPassive, onPassive, passiveMenuOptions,
@@ -241,7 +243,6 @@ class NexusHotbar extends foundry.applications.ui.Hotbar {
       stats: prepareStats(actor),
       rests: prepareRests(),
       slotSize: this.slotSize,
-      scale: Math.clamp(Number(game.settings.get(MODULE, "barScale")) || 100, 50, 150) / 100,
       show: this.sections,
       confirmEffects: this.confirmEffectRemoval,
       ...prepareSlots(this)
@@ -281,9 +282,10 @@ class NexusHotbar extends foundry.applications.ui.Hotbar {
     // Foundry only refreshes the bar's inner content on re-render, not the outer element's
     // attributes, so size and scale are applied here every time.
     this.element.style.setProperty("--nex-slot-size", `${context.slotSize}px`);
-    this.element.style.zoom = String(context.scale);
     this.element.style.setProperty("--nex-accent",
       validColor(game.settings.get(MODULE, "accentColor")) ?? DEFAULT_ACCENT);
+
+    fitBar(this);
 
     this._updateToggles();
     activateEffects(this);
@@ -327,6 +329,12 @@ class NexusHotbar extends foundry.applications.ui.Hotbar {
         });
       }
     }
+  }
+
+  /** @override */
+  _onResize() {
+    super._onResize();
+    fitBar(this);
   }
 
   /** @override */
@@ -428,3 +436,10 @@ Hooks.on("updateUser", user => {
   if ( user.isSelf ) refreshFor(null);
 });
 Hooks.on("canvasReady", () => refreshFor(null));
+
+/* Fit the bar again when the space beside it changes: the chat box moved, the sidebar opened or closed. */
+for ( const hook of ["renderChatInput", "collapseSidebar"] ) {
+  Hooks.on(hook, () => {
+    if ( ui.hotbar instanceof NexusHotbar ) fitBar(ui.hotbar);
+  });
+}

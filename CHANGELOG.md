@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.1
+
+### Fixed
+- The bar no longer runs off the left edge or under the chat box in small windows. It moves over to clear the chat and sidebar, and shrinks when there still isn't room. The bar scale setting is now the most it will be.
+
+### Added
+- The portrait's `prepare` can return a `rollHint` for this actor, or `null` for no right-click line in the tooltip.
+
 ## 3.1.0
 
 More room for systems that don't work like D&D 5e, made for the new **Nexus Hotbar for Twilight Sword** module (`nexus-hotbar-twilight-sword`). Existing system modules keep working unchanged.

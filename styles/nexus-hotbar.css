@@ -16,6 +16,8 @@
   height: auto;
   margin: 0 0 16px;
   gap: 8px;
+  /* Set by fit.mjs, in place of Foundry's own offset */
+  transform: translateX(var(--nex-shift, 0));
 }
 
 #hotbar.nexus-hotbar > * {
